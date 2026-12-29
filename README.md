@@ -55,7 +55,7 @@ flowchart TB
 | :--- | :--- | :---: | :--- |
 | **[`subtext-ui`](https://github.com/pulseandthread/subtext-ui)** | Interpretability | Apache-2.0 | Real-time Jacobian-lens workspace monitor & activation steering UI: live per-layer logit decoding, full `layer x token` heatmaps, and divergence vs. convergence tracking. |
 | **[`living-learner`](https://github.com/pulseandthread/living-learner)** | Continual Learning | MIT | CPU-trained, removable rank-32 residual sidecars that inject new facts into a frozen served LLM with verified zero hallucination bleed and byte-identical rollback. |
-| **[`exl3-dense-splice`](https://github.com/pulseandthread/exl3-dense-splice)** | Quantized Adaptation | Apache-2.0 | Splices rank-16 attention + shared-expert LoRAs directly into quantized 284B EXL3 MoE packs in ~6 min on one 32 GB GPU (`0.93%` of weights, `0` routed experts touched; `+5.0` MMLU-Pro, `+1.6+` MATH-500). |
+| **[`exl3-dense-splice`](https://github.com/pulseandthread/exl3-dense-splice)** | Quantized Adaptation | Apache-2.0 | Splices rank-16 attention + shared-expert LoRAs directly into quantized 284B EXL3 MoE packs in ~6 min on one 32 GB GPU (`0.93%` of weights, `0` routed experts touched; verified with `--scale 0.0` null-splice control: zero re-quant collapse on MATH-500 `0.940 -> 0.952 -> 0.948` and MMLU-Pro `0.736 -> 0.764 -> 0.786`). |
 | **[`dual-encoder-audio`](https://github.com/pulseandthread/dual-encoder-audio)** | Audio Adapter | MIT | Gated dual-encoder audio alignment (`Whisper-large-v3-turbo + Dasheng-0.6B` + Qwen4 LoRA) on 100% public data: `3.42%` EN WER, `76%` ESC-50, `93.3%` VocalSound, `70%` RAVDESS emotion, `81.7%` blind ambient QA. |
 | **[`glm53-flash-lora`](https://github.com/pulseandthread/glm53-flash-lora)** | Adaptation | MIT | Tested attention-only LoRA recipe for GLM-5.3-Flash on one node, plus a byte-exact merge into EXL3 for serving without runtime LoRA overhead. |
 | **[`msa-experiment`](https://github.com/pulseandthread/msa-experiment)** | Learned Memory | Apache-2.0 | Empirical study of Memory Sparse Attention (`arXiv:2603.23516`) on Qwen3-4B: documents v1 random-projection collapse, v2 overfitting, and strong zero-training LLM hidden-state retrieval. |
@@ -68,7 +68,7 @@ flowchart TB
 
 - **Mid-Layer Sparse Gated KV Sidecars (`living-learner` v2):** Extending reversible sidecars from the final norm to a mid-layer sparse gated site (`ReLU/SiLU(xK - b)V`) with contrast negatives so learned facts participate inside chain-of-thought reasoning without cross-talk.
 - **Multilingual Dual-Encoder Audio Alignment (`dual-encoder-audio` v2):** Extending our gated `Whisper + Dasheng-0.6B` adapter across European languages (`DE`, `FR`, `ES`, `BG`, …) with `<think>` acoustic grounding and a lightweight local audio inference server.
-- **Null-Splice Controls & Modular SFT:** Running `--scale 0` re-quantization controls on `exl3-dense-splice` alongside long-context (`16k+`) behavioral drift evaluation gates.
+- **Hessian & Multi-Model EXL3 Splice Ablations:** Extending our verified `--scale 0.0` null-splice controls (`H = I` vs. calibration Hessian) across additional open MoE families alongside long-context (`16k+`) behavioral drift evaluation gates.
 - **Event-Driven State Middleware:** Model-agnostic server-side state-tracking middleware with bounded decay, external sensor hooks, and deterministic rule-based triggers.
 
 ---
