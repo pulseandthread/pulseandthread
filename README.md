@@ -7,7 +7,7 @@ Modern agent harnesses already add prompt-level memory and scheduling on top of 
 - **Pulse (Runtime & Multimodal):** Event-driven agent loops, server-side state-tracking middleware, and dual-encoder audio/multimodal adapters.
 - **Thread (Memory & Adaptation):** Reversible continual learning sidecars, quantized MoE LoRA splicing, and local semantic retrieval studies.
 
-**Pulse & Thread** is an independent home-lab project running local experiments on owned hardware (1× RTX 5090 + 2× NVIDIA DGX Spark GB10) and publishing the code, raw evaluation logs, and honest failure modes in the open. Code is **100% OSI-licensed** (`MIT`, `Apache-2.0`, `AGPL-3.0`); released model weights follow upstream dataset licenses where required (e.g., `CC-BY-NC-4.0` for audio adapters trained on non-commercial research corpora).
+**Pulse & Thread** is an independent home-lab project running local experiments on owned hardware (1× RTX 5090 + 2× NVIDIA DGX Spark GB10) and publishing the code, raw evaluation logs, and failure modes in the open. Code is **100% OSI-licensed** (`MIT`, `Apache-2.0`, `AGPL-3.0`); released model weights follow upstream dataset licenses where required (e.g., `CC-BY-NC-4.0` for audio adapters trained on non-commercial research corpora).
 
 [**Interactive Architecture Map (`pulseandthread.github.io`) ->**](https://pulseandthread.github.io) | [**Hugging Face Weights (`Pulseandthread`) ->**](https://huggingface.co/Pulseandthread) | [**Machine-Readable Spec (`/llms.txt`)**](https://pulseandthread.github.io/llms.txt)
 
@@ -77,4 +77,4 @@ flowchart TB
 
 - **Local-first & verifiable:** Real numbers, raw evaluation JSONs, open benchmarks, and reproducible code that runs on hardware researchers can own.
 - **Constructive adaptation:** Focused on supervised fine-tuning, representation geometry, and reversible sidecars rather than preference/push-down training.
-- **Honest accounting:** Explicit attribution to every upstream open-source project, model, paper, and dataset we build on, alongside transparent publication of negative results, sample sizes, and exact failure modes.
+- **Attribution & negative results:** Explicit attribution to every upstream open-source project, model, paper, and dataset we build on, alongside negative results, sample sizes, and failure modes.
