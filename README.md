@@ -2,14 +2,14 @@
 
 **Open research and local-first infrastructure for stateful AI systems and multimodal inference.**
 
-Most modern LLM deployments are stateless request-response loops: they wake up cold on every prompt, lose state when the context window closes, and only act when polled. **Pulse & Thread** builds the missing open runtime and adaptation layers around local open-weight models:
+Modern agent harnesses already add prompt-level memory and scheduling on top of LLMs, but at the lower local open-weight serving layer, weights are usually left frozen, internal representations opaque, and audio bolted on via separate transcription pipelines. **Pulse & Thread** builds and stress-tests open tooling directly at that lower local-model layer:
 
 - **Pulse (Runtime & Multimodal):** Event-driven agent loops, server-side state-tracking middleware, and dual-encoder audio/multimodal adapters.
-- **Thread (Memory & Adaptation):** Reversible continual learning sidecars, quantized MoE LoRA splicing, and local semantic retrieval.
+- **Thread (Memory & Adaptation):** Reversible continual learning sidecars, quantized MoE LoRA splicing, and local semantic retrieval studies.
 
-We are an independent European open-source research effort running reproducible experiments on consumer and workstation hardware (single RTX 5090 + dual NVIDIA DGX Spark GB10 nodes). Everything here is built to run **100% locally** with verifiable numbers, zero cloud lock-in, and OSI-licensed code.
+**Pulse & Thread** is an independent home-lab project running local experiments on owned hardware (1× RTX 5090 + 2× NVIDIA DGX Spark GB10) and publishing the code, raw evaluation logs, and honest failure modes in the open. Code is **100% OSI-licensed** (`MIT`, `Apache-2.0`, `AGPL-3.0`); released model weights follow upstream dataset licenses where required (e.g., `CC-BY-NC-4.0` for audio adapters trained on non-commercial research corpora).
 
-[**Explore the Interactive Architecture Map (`pulseandthread.github.io`) ->**](https://pulseandthread.github.io) | [**Machine-Readable Spec (`/llms.txt`)**](https://pulseandthread.github.io/llms.txt)
+[**Interactive Architecture Map (`pulseandthread.github.io`) ->**](https://pulseandthread.github.io) | [**Hugging Face Weights (`Pulseandthread`) ->**](https://huggingface.co/Pulseandthread) | [**Machine-Readable Spec (`/llms.txt`)**](https://pulseandthread.github.io/llms.txt)
 
 ---
 
@@ -34,7 +34,7 @@ flowchart TB
         H["Event-Driven State Middleware (spec)"]
     end
     subgraph L5["5. Inference Engines & Benchmarks"]
-        I["atlas / sparkglm (living branch CUDA/Rust)"]
+        I["atlas / sparkglm (living branch forks)"]
         J["kolibri-1-dgx-spark (Aleph Alpha Bench)"]
     end
 
@@ -53,28 +53,28 @@ flowchart TB
 
 | Repository | Layer | License | What It Does |
 | :--- | :--- | :---: | :--- |
-| **[`subtext-ui`](https://github.com/pulseandthread/subtext-ui)** | Interpretability | Apache-2.0 | Real-time Jacobian-lens workspace monitor & activation steering UI: live per-layer logit decoding, full `layer x token` heatmaps, and divergence vs. convergence tracking. |
-| **[`living-learner`](https://github.com/pulseandthread/living-learner)** | Continual Learning | MIT | CPU-trained, removable rank-32 residual sidecars that inject new facts into a frozen served LLM with verified zero hallucination bleed and byte-identical rollback. |
-| **[`exl3-dense-splice`](https://github.com/pulseandthread/exl3-dense-splice)** | Quantized Adaptation | Apache-2.0 | Splices rank-16 attention + shared-expert LoRAs directly into quantized 284B EXL3 MoE packs in ~6 min on one 32 GB GPU (`0.93%` of weights, `0` routed experts touched; verified with `--scale 0.0` null-splice control: zero re-quant collapse on MATH-500 `0.940 -> 0.952 -> 0.948` and MMLU-Pro `0.736 -> 0.764 -> 0.786`). |
-| **[`dual-encoder-audio`](https://github.com/pulseandthread/dual-encoder-audio)** | Audio Adapter | MIT | Gated dual-encoder audio alignment (`Whisper-large-v3-turbo + Dasheng-0.6B` + Qwen4 LoRA) on 100% public data: `3.42%` EN WER, `76%` ESC-50, `93.3%` VocalSound, `70%` RAVDESS emotion, `81.7%` blind ambient QA. |
+| **[`subtext-ui`](https://github.com/pulseandthread/subtext-ui)** | Interpretability | Apache-2.0 | Real-time interpretability UI built on Jacobian Lens (Apache-2.0) and Logit Lens (nostalgebraist): live per-layer logit decoding, full `layer x token` heatmaps, and divergence vs. convergence tracking. |
+| **[`living-learner`](https://github.com/pulseandthread/living-learner)** | Continual Learning | MIT | CPU-trained, removable rank-32 residual sidecars that inject novel facts into a frozen served LLM (`0/12` fake-fact bleed and `0/16` history bleed on synthetic-fact tests, with byte-identical rollback when removed). |
+| **[`exl3-dense-splice`](https://github.com/pulseandthread/exl3-dense-splice)** | Quantized Adaptation | Apache-2.0 | Splices rank-16 attention + shared-expert LoRAs directly into quantized 284B EXL3 MoE packs in ~6 min on one 32 GB GPU using ExLlamaV3 (MIT) and verified against TensorFold's reference decoder (Apache-2.0): `0.93%` of weights, `0` routed experts touched; `--scale 0.0` null-splice proves zero re-quant collapse (MATH-500 `0.940 -> 0.952 -> 0.948`, MMLU-Pro `0.736 -> 0.764 -> 0.786`). |
+| **[`dual-encoder-audio`](https://github.com/pulseandthread/dual-encoder-audio)** | Audio Adapter | MIT *(weights CC-BY-NC-4.0)* | Gated dual-encoder audio alignment (adapting SALMONN with `Whisper-large-v3-turbo` + `Dasheng-0.6B`) on public corpora: Stage 5 Qwen4 ([HF weights](https://huggingface.co/Pulseandthread/dual-encoder-audio-qwen4-35b-a3b-en): `3.42%` EN WER, `76%` ESC-50, `93.3%` VocalSound, `70%` RAVDESS, `1.02/2` LLM-judged blind ambient QA) plus controlled 2-arm Gemma 4 12B ablation (`14.86%` vs. `28.04%` noisy-BG WER, `+7` ESC-50). |
 | **[`glm53-flash-lora`](https://github.com/pulseandthread/glm53-flash-lora)** | Adaptation | MIT | Tested attention-only LoRA recipe for GLM-5.3-Flash on one node, plus a byte-exact merge into EXL3 for serving without runtime LoRA overhead. |
-| **[`msa-experiment`](https://github.com/pulseandthread/msa-experiment)** | Learned Memory | Apache-2.0 | Empirical study of Memory Sparse Attention (`arXiv:2603.23516`) on Qwen3-4B: documents v1 random-projection collapse, v2 overfitting, and strong zero-training LLM hidden-state retrieval. |
-| **[`sparkglm`](https://github.com/pulseandthread/sparkglm)** & **[`atlas`](https://github.com/pulseandthread/atlas)** (`living` branch) | Inference Engine | AGPL-3.0 | Custom CUDA/Rust serving forks on dual DGX Sparks adding a zero-overhead residual sidecar site (`living_site.cu`), hidden-state streaming, and mid-layer activation steering hooks. |
-| **[`kolibri-1-dgx-spark`](https://github.com/pulseandthread/kolibri-1-dgx-spark)** | Local Benchmarks | MIT | Reproducible vLLM recipe and measured TTFT, decode throughput, and concurrency benchmarks for Aleph Alpha's Kolibri-1 on a single DGX Spark. |
+| **[`msa-experiment`](https://github.com/pulseandthread/msa-experiment)** | Learned Memory | Apache-2.0 | Independent empirical study and stress-test of Memory Sparse Attention (`arXiv:2603.23516`) on Qwen3-4B: documents v1 random-projection collapse, v2 overfitting, and strong zero-training LLM hidden-state retrieval. |
+| **[`sparkglm`](https://github.com/pulseandthread/sparkglm)** & **[`atlas`](https://github.com/pulseandthread/atlas)** (`living` branch) | Inference Engine | AGPL-3.0 | Forks of upstream **`Enntity/atlas`** and **`Enntity/sparkglm`** on dual DGX Sparks adding a zero-overhead residual sidecar site (`living_site.cu`), hidden-state streaming, and mid-layer activation steering hooks. |
+| **[`kolibri-1-dgx-spark`](https://github.com/pulseandthread/kolibri-1-dgx-spark)** | Local Benchmarks | MIT | Reproducible vLLM serving recipe and measured TTFT, decode throughput, and concurrency benchmarks for Aleph Alpha's Kolibri-1 on a single DGX Spark. |
 
 ---
 
 ## Active Research Roadmap
 
 - **Mid-Layer Sparse Gated KV Sidecars (`living-learner` v2):** Extending reversible sidecars from the final norm to a mid-layer sparse gated site (`ReLU/SiLU(xK - b)V`) with contrast negatives so learned facts participate inside chain-of-thought reasoning without cross-talk.
-- **Multilingual Dual-Encoder Audio Alignment (`dual-encoder-audio` v2):** Extending our gated `Whisper + Dasheng-0.6B` adapter across European languages (`DE`, `FR`, `ES`, `BG`, …) with `<think>` acoustic grounding and a lightweight local audio inference server.
-- **Hessian & Multi-Model EXL3 Splice Ablations:** Extending our verified `--scale 0.0` null-splice controls (`H = I` vs. calibration Hessian) across additional open MoE families alongside long-context (`16k+`) behavioral drift evaluation gates.
+- **Multilingual & Multi-Backbone Dual-Encoder Audio (`dual-encoder-audio` v2):** Extending gated dual-encoder alignment across European languages (`DE`, `FR`, `ES`, `BG`) and deaf/native Gemma 4 backbones with `<think>` acoustic grounding and multi-seed evaluation.
+- **Hessian & Multi-Model EXL3 Splice Ablations:** Extending `--scale 0.0` null-splice controls (`H = I` vs. calibration Hessian) across additional open MoE families alongside long-context (`16k+`) behavioral drift evaluation gates.
 - **Event-Driven State Middleware:** Model-agnostic server-side state-tracking middleware with bounded decay, external sensor hooks, and deterministic rule-based triggers.
 
 ---
 
 ## Principles
 
-- **Local-first & verifiable:** Real numbers, open benchmarks, and reproducible code that runs on hardware researchers can actually own.
-- **Constructive adaptation:** Supervised fine-tuning, representation geometry, and reversible sidecars rather than destructive weight abliteration.
-- **Honest accounting:** Explicit attribution to upstream open-source ecosystems, and transparent publication of negative results and exact failure modes.
+- **Local-first & verifiable:** Real numbers, raw evaluation JSONs, open benchmarks, and reproducible code that runs on hardware researchers can own.
+- **Constructive adaptation:** Focused on supervised fine-tuning, representation geometry, and reversible sidecars rather than preference/push-down training.
+- **Honest accounting:** Explicit attribution to every upstream open-source project, model, paper, and dataset we build on, alongside transparent publication of negative results, sample sizes, and exact failure modes.
